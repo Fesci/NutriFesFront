@@ -16,22 +16,25 @@ function Layout({ children }) {
   };
 
   return (
-    <div className="container">
-      <header className="app-header">
-        <Link to="/" style={{ textDecoration: 'none' }}>
-          <h1 className="app-title">Sistema de Nutrición</h1>
-        </Link>
-        <div className="header-actions">
-          <Link to="/patients/new" className="btn btn-primary">Nuevo Paciente</Link>
-          <button type="button" className="btn btn-secondary" onClick={handleLogout}>
-            Cerrar sesión
-          </button>
+    <>
+      <header className="app-bar">
+        <div className="app-bar-inner">
+          <Link to="/" className="app-brand">
+            <img src="/IMG_2665.PNG" alt="" />
+            <span>Sistema de Nutrición</span>
+          </Link>
+          <nav className="header-actions">
+            <Link to="/patients/new" className="btn btn-primary">+ Nuevo paciente</Link>
+            <button type="button" className="btn btn-quiet" onClick={handleLogout}>
+              Salir
+            </button>
+          </nav>
         </div>
       </header>
-      <main>
+      <main className="container">
         {children}
       </main>
-    </div>
+    </>
   );
 }
 

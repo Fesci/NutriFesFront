@@ -72,19 +72,17 @@ export default function NewConsultation() {
   return (
     <div className="card" style={{ maxWidth: '600px', margin: '0 auto' }}>
       <div className="card-header">
-        <h2>Nueva Consulta: {patient?.first_name} {patient?.last_name}</h2>
+        <h2>Nueva consulta: {patient?.first_name} {patient?.last_name}</h2>
       </div>
 
       {error && (
-        <div style={{ color: 'var(--danger-color)', marginBottom: '1rem', fontWeight: 'bold' }}>
-          Error: {error}
-        </div>
+        <div className="alert-error" role="alert">{error}</div>
       )}
 
       <form onSubmit={handleSubmit}>
         <div className="flex-row" style={{ gap: '1rem', marginBottom: '1rem' }}>
           <div className="form-group" style={{ flex: 1 }}>
-            <label className="form-label">Fecha de la Consulta</label>
+            <label className="form-label">Fecha de la consulta</label>
             <input
               required
               type="date"
@@ -97,7 +95,7 @@ export default function NewConsultation() {
         </div>
         <div className="flex-row" style={{ gap: '1rem' }}>
           <div className="form-group" style={{ flex: 1 }}>
-            <label className="form-label">Peso Promedio (kg)</label>
+            <label className="form-label">Peso (kg)</label>
             <input
               required
               type="text"
@@ -111,7 +109,7 @@ export default function NewConsultation() {
           </div>
 
           <div className="form-group" style={{ flex: 1 }}>
-            <label className="form-label" style={{ color: 'var(--text-muted)' }}>IMC Calculado (Auto)</label>
+            <label className="form-label" style={{ color: 'var(--text-muted)' }}>IMC (se calcula solo)</label>
             <div style={{
               padding: '0.75rem',
               background: '#f1f5f9',
@@ -127,19 +125,19 @@ export default function NewConsultation() {
         </div>
 
         <div className="form-group">
-          <label className="form-label">Notas / Observaciones</label>
+          <label className="form-label">Notas</label>
           <textarea
             name="notes"
             className="form-input"
             value={formData.notes}
             onChange={handleChange}
-            placeholder="Añade observaciones de la visita, cambios en la dieta, humor del paciente..."
+            placeholder="Cómo se sintió, cambios en la alimentación, indicaciones…"
           ></textarea>
         </div>
 
         <div className="flex-row mt-2" style={{ gap: '1rem' }}>
           <div className="form-group" style={{ flex: 1, borderTop: '1px solid var(--border-color)', paddingTop: '1.5rem' }}>
-            <label className="form-label" style={{ color: 'var(--primary-dark)', fontWeight: 'bold' }}>📅 Próxima Cita (Opcional)</label>
+            <label className="form-label">Próximo turno (opcional)</label>
             <input
               type="datetime-local"
               name="next_appointment"
@@ -147,14 +145,14 @@ export default function NewConsultation() {
               value={formData.next_appointment}
               onChange={handleChange}
             />
-            <small style={{ color: 'var(--text-muted)' }}>Esto actualizará el perfil del paciente y aparecerá en tu panel principal de próximos turnos.</small>
+            <span className="form-hint">Si lo completás, aparece en los turnos de la semana de la pantalla principal.</span>
           </div>
         </div>
 
         <div className="flex-row mt-4" style={{ justifyContent: 'flex-end', gap: '1rem' }}>
           <Link to={`/patients/${id}`} className="btn btn-secondary">Cancelar</Link>
           <button type="submit" className="btn btn-primary" disabled={loading}>
-            {loading ? 'Guardando consulta...' : 'Registrar Consulta'}
+            {loading ? 'Guardando consulta...' : 'Guardar consulta'}
           </button>
         </div>
       </form>

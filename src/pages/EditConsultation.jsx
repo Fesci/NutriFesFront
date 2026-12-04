@@ -55,7 +55,7 @@ export default function EditConsultation() {
   if (error && !formData) {
     return (
       <div className="card" style={{ maxWidth: '600px', margin: '0 auto' }}>
-        <p style={{ color: 'var(--danger-color)', fontWeight: 'bold' }}>{error}</p>
+        <div className="alert-error" role="alert">{error}</div>
         <Link to={`/patients/${id}`} className="btn btn-secondary mt-4">← Volver al paciente</Link>
       </div>
     );
@@ -70,14 +70,12 @@ export default function EditConsultation() {
       </div>
 
       {error && (
-        <div style={{ color: 'var(--danger-color)', marginBottom: '1rem', fontWeight: 'bold' }}>
-          Error: {error}
-        </div>
+        <div className="alert-error" role="alert">{error}</div>
       )}
 
       <form onSubmit={handleSubmit}>
         <div className="form-group">
-          <label className="form-label">Fecha de la Consulta</label>
+          <label className="form-label">Fecha de la consulta</label>
           <input required type="date" name="date" className="form-input" value={formData.date} onChange={handleChange} />
         </div>
 
@@ -95,7 +93,7 @@ export default function EditConsultation() {
             />
           </div>
           <div className="form-group" style={{ flex: 1 }}>
-            <label className="form-label" style={{ color: 'var(--text-muted)' }}>IMC Calculado (Auto)</label>
+            <label className="form-label" style={{ color: 'var(--text-muted)' }}>IMC (se calcula solo)</label>
             <div style={{
               padding: '0.75rem',
               background: '#f1f5f9',
@@ -111,7 +109,7 @@ export default function EditConsultation() {
         </div>
 
         <div className="form-group">
-          <label className="form-label">Notas / Observaciones</label>
+          <label className="form-label">Notas</label>
           <textarea name="notes" className="form-input" value={formData.notes} onChange={handleChange} />
         </div>
 

@@ -76,13 +76,11 @@ export default function NewPatient() {
   return (
     <div className="card" style={{ maxWidth: '600px', margin: '0 auto' }}>
       <div className="card-header">
-        <h2>Crear Nuevo Paciente</h2>
+        <h2>Nuevo paciente</h2>
       </div>
 
       {error && (
-        <div style={{ color: 'var(--danger-color)', marginBottom: '1rem', fontWeight: 'bold' }}>
-          Error: {error}
-        </div>
+        <div className="alert-error" role="alert">{error}</div>
       )}
 
       <form onSubmit={handleSubmit}>
@@ -125,7 +123,7 @@ export default function NewPatient() {
             />
           </div>
           <div className="form-group" style={{ flex: 1 }}>
-            <label className="form-label">Altura (en metros, ej: 1.75)</label>
+            <label className="form-label">Altura en metros (ej: 1.75)</label>
             <input
               required
               type="text"
@@ -141,49 +139,39 @@ export default function NewPatient() {
 
         <div className="flex-row" style={{ gap: '1rem' }}>
           <div className="form-group" style={{ flex: 1 }}>
-            <label className="form-label">Teléfono de contacto (Opcional)</label>
+            <label className="form-label">Teléfono (opcional)</label>
             <input
               type="tel"
               name="phone"
               className="form-input"
               value={formData.phone}
               onChange={handleChange}
-              placeholder="Ej: +123456789"
+              placeholder="Ej: 2346 55-1234"
             />
           </div>
           <div className="form-group" style={{ flex: 1 }}>
-            <label className="form-label">Objetivo (Opcional)</label>
+            <label className="form-label">Objetivo (opcional)</label>
             <input
               type="text"
               name="goal"
               className="form-input"
               value={formData.goal}
               onChange={handleChange}
-              placeholder="Ej: Bajar 5kg, ganar masa muscular..."
+              placeholder="Ej: Bajar 5 kg en 4 meses"
             />
           </div>
         </div>
 
         <div className="form-group mt-4">
-          <label className="form-label">Etiquetas Clínicas y de Estilo de Vida (Opcional)</label>
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.6rem', marginTop: '0.5rem' }}>
+          <label className="form-label">Etiquetas (opcional)</label>
+          <div className="tag-toggle-list">
             {availableTags.map(tag => (
               <button
                 key={tag}
                 type="button"
                 onClick={() => toggleTag(tag)}
-                style={{
-                  padding: '0.4rem 0.8rem',
-                  borderRadius: '20px',
-                  border: formData.tags.includes(tag) ? '2px solid var(--primary-color)' : '1px solid #d1d5db',
-                  backgroundColor: formData.tags.includes(tag) ? '#e0f2fe' : '#f8fafc',
-                  color: formData.tags.includes(tag) ? 'var(--primary-dark)' : '#475569',
-                  cursor: 'pointer',
-                  fontSize: '0.9rem',
-                  fontWeight: formData.tags.includes(tag) ? '600' : '400',
-                  boxShadow: formData.tags.includes(tag) ? '0 2px 4px rgba(56, 189, 248, 0.2)' : 'none',
-                  transition: 'all 0.2s ease'
-                }}
+                className="tag-toggle"
+                aria-pressed={formData.tags.includes(tag)}
               >
                 {tag}
               </button>
@@ -194,7 +182,7 @@ export default function NewPatient() {
         <div className="flex-row mt-4" style={{ justifyContent: 'flex-end', gap: '1rem' }}>
           <Link to="/" className="btn btn-secondary">Cancelar</Link>
           <button type="submit" className="btn btn-primary" disabled={loading}>
-            {loading ? 'Guardando paciente...' : 'Guardar Paciente'}
+            {loading ? 'Guardando paciente...' : 'Guardar paciente'}
           </button>
         </div>
       </form>
