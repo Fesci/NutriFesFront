@@ -144,6 +144,11 @@ export default function PatientList() {
         </div>
       </>
     )}
+      <div style={{ marginTop: '2rem', textAlign: 'right' }}>
+        <Link to="/papelera" style={{ color: 'var(--text-muted)', fontSize: '0.85rem' }}>
+          Ver pacientes eliminados
+        </Link>
+      </div>
     </div>
   );
 }

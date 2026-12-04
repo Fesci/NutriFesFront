@@ -90,3 +90,25 @@ export const createConsultation = (patientId, consultationData) =>
     body: consultationData,
     fallbackError: 'No se pudo guardar la consulta.',
   });
+
+export const updateConsultation = (consultationId, consultationData) =>
+  request(`/consultations/${consultationId}`, {
+    method: 'PUT',
+    body: consultationData,
+    fallbackError: 'No se pudieron guardar los cambios de la consulta.',
+  });
+
+export const deleteConsultation = (consultationId) =>
+  request(`/consultations/${consultationId}`, {
+    method: 'DELETE',
+    fallbackError: 'No se pudo borrar la consulta.',
+  });
+
+export const deletePatient = (patientId) =>
+  request(`/patients/${patientId}`, { method: 'DELETE', fallbackError: 'No se pudo eliminar el paciente.' });
+
+export const getDeletedPatients = () =>
+  request('/patients/deleted', { fallbackError: 'No se pudieron cargar los pacientes eliminados.' });
+
+export const restorePatient = (patientId) =>
+  request(`/patients/${patientId}/restore`, { method: 'POST', fallbackError: 'No se pudo restaurar el paciente.' });

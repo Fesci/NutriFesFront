@@ -1,9 +1,9 @@
 import React, { useEffect, useState } from 'react';
-import { useParams, Link } from 'react-router-dom';
-import { getPatient, getConsultations, updatePatientGoal, updatePatientNextAppointment } from '../api';
+import { useParams, Link, useNavigate } from 'react-router-dom';
+import { getPatient, getConsultations, updatePatientGoal, updatePatientNextAppointment, deleteConsultation } from '../api';
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
 import TagBadge from '../components/TagBadge';
-import { formatAppointment } from '../utils';
+import { formatAppointment, formatConsultationDate } from '../utils';
 
 export default function PatientDetail() {
   const { id } = useParams();
@@ -15,6 +15,18 @@ export default function PatientDetail() {
   const [isEditingAppointment, setIsEditingAppointment] = useState(false);
   const [tempAppointment, setTempAppointment] = useState('');
   const [graphMetric, setGraphMetric] = useState('weight'); // 'weight' or 'imc'
+  const navigate = useNavigate();
+
+  const handleDeleteConsultation = async (c) => {
+    const label = `${formatConsultationDate(c.date)} (${c.weight} kg)`;
+    if (!window.confirm(`¿Borrar la consulta del ${label}?`)) return;
+    try {
+      await deleteConsultation(c.id);
+      setConsultations(prev => prev.filter(x => x.id !== c.id));
+    } catch (err) {
+      window.alert(err.message);
+    }
+  };
 
   useEffect(() => {
     Promise.all([getPatient(id), getConsultations(id)])
@@ -55,7 +67,7 @@ export default function PatientDetail() {
 
   // Preparar datos para el gráfico (orden cronológico)
   const chartData = [...consultations].reverse().map(c => ({
-    name: new Date(c.date).toLocaleDateString(),
+    name: formatConsultationDate(c.date),
     imc: parseFloat(c.bmi),
     weight: parseFloat(c.weight)
   }));
@@ -202,15 +214,34 @@ export default function PatientDetail() {
                   <th>Peso (kg)</th>
                   <th>IMC</th>
                   <th>Notas</th>
+                  <th></th>
                 </tr>
               </thead>
               <tbody>
                 {consultations.map(c => (
                   <tr key={c.id}>
-                    <td>{new Date(c.date).toLocaleDateString()}</td>
+                    <td>{formatConsultationDate(c.date)}</td>
                     <td><strong>{c.weight} kg</strong></td>
                     <td>{c.bmi}</td>
                     <td style={{ maxWidth: '300px', whiteSpace: 'pre-wrap' }}>{c.notes}</td>
+                    <td style={{ whiteSpace: 'nowrap', textAlign: 'right' }}>
+                      <button
+                        type="button"
+                        className="btn btn-secondary"
+                        style={{ padding: '0.35rem 0.7rem', fontSize: '0.9rem', marginRight: '0.4rem' }}
+                        onClick={() => navigate(`/patients/${id}/consultations/${c.id}/edit`)}
+                      >
+                        ✏️ Editar
+                      </button>
+                      <button
+                        type="button"
+                        className="btn btn-secondary"
+                        style={{ padding: '0.35rem 0.7rem', fontSize: '0.9rem', color: 'var(--danger-color)' }}
+                        onClick={() => handleDeleteConsultation(c)}
+                      >
+                        🗑️ Borrar
+                      </button>
+                    </td>
                   </tr>
                 ))}
               </tbody>
