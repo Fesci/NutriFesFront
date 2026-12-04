@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate, useParams, Link } from 'react-router-dom';
-import { getPatient, updatePatient } from '../api';
+import { getPatient, updatePatient, deletePatient } from '../api';
 
 export default function EditPatient() {
   const { id } = useParams();
@@ -227,6 +227,72 @@ export default function EditPatient() {
           </button>
         </div>
       </form>
+
+      <DeletePatientSection
+        patientId={id}
+        patientName={`${formData.first_name} ${formData.last_name}`.trim()}
+        onDeleted={() => navigate('/', { replace: true })}
+      />
+    </div>
+  );
+}
+
+// Eliminar un paciente es algo raro (solo para cargas erróneas), por eso queda escondido
+// al final de la edición, detrás de un enlace y con doble confirmación.
+function DeletePatientSection({ patientId, patientName, onDeleted }) {
+  const [open, setOpen] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+  const [error, setError] = useState(null);
+
+  const handleDelete = async () => {
+    if (!window.confirm(`¿Seguro que querés eliminar a ${patientName}? Va a dejar de aparecer en el listado.`)) return;
+    setDeleting(true);
+    setError(null);
+    try {
+      await deletePatient(patientId);
+      onDeleted();
+    } catch (err) {
+      setError(err.message);
+      setDeleting(false);
+    }
+  };
+
+  if (!open) {
+    return (
+      <div style={{ marginTop: '2.5rem', textAlign: 'right' }}>
+        <button
+          type="button"
+          onClick={() => setOpen(true)}
+          style={{ background: 'none', border: 'none', color: 'var(--text-muted)', textDecoration: 'underline', cursor: 'pointer', fontSize: '0.85rem' }}
+        >
+          Eliminar paciente…
+        </button>
+      </div>
+    );
+  }
+
+  return (
+    <div style={{ marginTop: '2.5rem', border: '1px solid #fecaca', background: '#fef2f2', borderRadius: 'var(--border-radius)', padding: '1.25rem' }}>
+      <h3 style={{ color: '#b91c1c', marginBottom: '0.5rem' }}>Eliminar paciente</h3>
+      <p style={{ marginBottom: '0.5rem' }}>
+        Usalo solo si el paciente se cargó por error. Va a dejar de aparecer en el listado y en los próximos turnos.
+      </p>
+      <p style={{ marginBottom: '1rem', color: 'var(--text-muted)' }}>
+        Sus datos y consultas no se borran: quedan en <strong>Pacientes eliminados</strong> (al pie del listado) y se pueden restaurar.
+      </p>
+      {error && <p style={{ color: 'var(--danger-color)', fontWeight: 'bold', marginBottom: '0.75rem' }}>Error: {error}</p>}
+      <div className="flex-row" style={{ gap: '1rem', justifyContent: 'flex-end' }}>
+        <button type="button" className="btn btn-secondary" onClick={() => setOpen(false)}>No, volver</button>
+        <button
+          type="button"
+          className="btn"
+          style={{ background: 'var(--danger-color)', color: 'white' }}
+          onClick={handleDelete}
+          disabled={deleting}
+        >
+          {deleting ? 'Eliminando...' : `Eliminar a ${patientName}`}
+        </button>
+      </div>
     </div>
   );
 }

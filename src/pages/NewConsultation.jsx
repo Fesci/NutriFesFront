@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate, useParams, Link } from 'react-router-dom';
 import { createConsultation, getPatient } from '../api';
+import { calculateBmi } from '../utils';
 
 export default function NewConsultation() {
   const { id } = useParams();
@@ -66,9 +67,7 @@ export default function NewConsultation() {
   if (!patient && !error) return <p>Cargando información del paciente...</p>;
 
   // Simulate calculated BMI interactively if weight is provided
-  const interactiveBmi = formData.weight && patient?.height
-    ? (parseFloat(formData.weight) / (patient.height * patient.height)).toFixed(2)
-    : '--';
+  const interactiveBmi = calculateBmi(formData.weight, patient?.height);
 
   return (
     <div className="card" style={{ maxWidth: '600px', margin: '0 auto' }}>

@@ -6,6 +6,8 @@ import NewPatient from './pages/NewPatient';
 import EditPatient from './pages/EditPatient';
 import NewConsultation from './pages/NewConsultation';
 import Login from './pages/Login';
+import EditConsultation from './pages/EditConsultation';
+import DeletedPatients from './pages/DeletedPatients';
 import { getToken, logout, LOGOUT_EVENT } from './auth';
 
 function Layout({ children }) {
@@ -55,6 +57,8 @@ function App() {
           <Route path="/patients/:id" element={<PatientDetail />} />
           <Route path="/patients/:id/edit" element={<EditPatient />} />
           <Route path="/patients/:id/consultations/new" element={<NewConsultation />} />
+          <Route path="/patients/:id/consultations/:consultationId/edit" element={<EditConsultation />} />
+          <Route path="/papelera" element={<DeletedPatients />} />
         </Routes>
       </Layout>
     </Router>
