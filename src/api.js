@@ -1,4 +1,4 @@
-import { getToken, setToken, logout } from './auth';
+import { getToken, setToken, setRole, logout } from './auth';
 
 const API_URL =
   import.meta.env.VITE_API_URL ||
@@ -48,6 +48,7 @@ export const login = async (username, password) => {
     fallbackError: 'No se pudo iniciar sesión.',
   });
   setToken(data.token);
+  setRole(data.role);
   return data;
 };
 

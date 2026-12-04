@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { getPatients } from '../api';
+import { isSuperAdmin } from '../auth';
 import TagBadge from '../components/TagBadge';
 import {
   formatAppointment,
@@ -198,11 +199,13 @@ export default function PatientList() {
         </ul>
       </section>
 
-      <div style={{ marginTop: '2.5rem', textAlign: 'right' }}>
-        <Link to="/papelera" className="muted" style={{ fontSize: '0.9rem' }}>
-          Ver pacientes eliminados
-        </Link>
-      </div>
+      {isSuperAdmin() && (
+        <div style={{ marginTop: '2.5rem', textAlign: 'right' }}>
+          <Link to="/papelera" className="muted" style={{ fontSize: '0.9rem' }}>
+            Ver pacientes eliminados (administrador)
+          </Link>
+        </div>
+      )}
     </div>
   );
 }

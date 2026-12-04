@@ -24,7 +24,7 @@ export default function Login({ onLogin }) {
   return (
     <div className="login-page">
       <form className="login-card" onSubmit={handleSubmit}>
-        <img src="/IMG_2665.PNG" alt="" className="login-logo" />
+        <img src="/logo.png" alt="" className="login-logo" />
         <h1 className="login-title">Sistema de Nutrición</h1>
         <p className="login-subtitle">Ingresá con tu usuario y contraseña</p>
 
