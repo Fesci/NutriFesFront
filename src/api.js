@@ -1,72 +1,92 @@
-const API_URL = import.meta.env.DEV 
-  ? 'http://localhost:3001/api' 
-  : 'https://nutrifesbackend.onrender.com/api';
+import { getToken, setToken, logout } from './auth';
 
-export const getPatients = async () => {
-  const res = await fetch(`${API_URL}/patients`);
-  if (!res.ok) throw new Error('Failed to fetch patients');
+const API_URL =
+  import.meta.env.VITE_API_URL ||
+  (import.meta.env.DEV ? 'http://localhost:3001/api' : 'https://nutrifesbackend.onrender.com/api');
+
+// Hace el pedido con el token de sesión y devuelve el mensaje de error real del backend si falla.
+const request = async (path, { method = 'GET', body, fallbackError } = {}) => {
+  const headers = {};
+  if (body !== undefined) headers['Content-Type'] = 'application/json';
+  const token = getToken();
+  if (token) headers.Authorization = `Bearer ${token}`;
+
+  let res;
+  try {
+    res = await fetch(`${API_URL}${path}`, {
+      method,
+      headers,
+      body: body !== undefined ? JSON.stringify(body) : undefined,
+    });
+  } catch {
+    throw new Error('No se pudo conectar con el servidor. Revisá la conexión a internet y volvé a intentar.');
+  }
+
+  if (res.status === 401 && path !== '/login') {
+    logout();
+    throw new Error('La sesión venció. Volvé a iniciar sesión.');
+  }
+
+  if (!res.ok) {
+    let message = fallbackError;
+    try {
+      const data = await res.json();
+      if (data && data.error) message = data.error;
+    } catch {
+      /* respuesta sin JSON: se usa el mensaje por defecto */
+    }
+    throw new Error(message);
+  }
+
   return res.json();
 };
 
-export const getPatient = async (id) => {
-  const res = await fetch(`${API_URL}/patients/${id}`);
-  if (!res.ok) throw new Error('Failed to fetch patient');
-  return res.json();
-};
-
-export const createPatient = async (patientData) => {
-  const res = await fetch(`${API_URL}/patients`, {
+export const login = async (username, password) => {
+  const data = await request('/login', {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(patientData)
+    body: { username, password },
+    fallbackError: 'No se pudo iniciar sesión.',
   });
-  if (!res.ok) throw new Error('Failed to create patient');
-  return res.json();
+  setToken(data.token);
+  return data;
 };
 
-export const updatePatientGoal = async (patientId, goal) => {
-  const res = await fetch(`${API_URL}/patients/${patientId}/goal`, {
+export const getPatients = () =>
+  request('/patients', { fallbackError: 'No se pudieron cargar los pacientes.' });
+
+export const getPatient = (id) =>
+  request(`/patients/${id}`, { fallbackError: 'No se pudo cargar el paciente.' });
+
+export const createPatient = (patientData) =>
+  request('/patients', { method: 'POST', body: patientData, fallbackError: 'No se pudo crear el paciente.' });
+
+export const updatePatientGoal = (patientId, goal) =>
+  request(`/patients/${patientId}/goal`, {
     method: 'PUT',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ goal })
+    body: { goal },
+    fallbackError: 'No se pudo guardar el objetivo.',
   });
-  if (!res.ok) throw new Error('Failed to update patient goal');
-  return res.json();
-};
 
-export const updatePatient = async (patientId, patientData) => {
-  const res = await fetch(`${API_URL}/patients/${patientId}`, {
+export const updatePatient = (patientId, patientData) =>
+  request(`/patients/${patientId}`, {
     method: 'PUT',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(patientData)
+    body: patientData,
+    fallbackError: 'No se pudieron guardar los cambios del paciente.',
   });
-  if (!res.ok) throw new Error('Failed to update patient');
-  return res.json();
-};
 
-export const updatePatientNextAppointment = async (patientId, nextAppointment) => {
-  const res = await fetch(`${API_URL}/patients/${patientId}/next_appointment`, {
+export const updatePatientNextAppointment = (patientId, nextAppointment) =>
+  request(`/patients/${patientId}/next_appointment`, {
     method: 'PUT',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ next_appointment: nextAppointment })
+    body: { next_appointment: nextAppointment },
+    fallbackError: 'No se pudo guardar el próximo turno.',
   });
-  if (!res.ok) throw new Error('Failed to update next appointment');
-  return res.json();
-};
 
-export const getConsultations = async (patientId) => {
-  const res = await fetch(`${API_URL}/patients/${patientId}/consultations`);
-  if (!res.ok) throw new Error('Failed to fetch consultations');
-  return res.json();
-};
+export const getConsultations = (patientId) =>
+  request(`/patients/${patientId}/consultations`, { fallbackError: 'No se pudieron cargar las consultas.' });
 
-export const createConsultation = async (patientId, consultationData) => {
-  const res = await fetch(`${API_URL}/patients/${patientId}/consultations`, {
+export const createConsultation = (patientId, consultationData) =>
+  request(`/patients/${patientId}/consultations`, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(consultationData)
+    body: consultationData,
+    fallbackError: 'No se pudo guardar la consulta.',
   });
-  if (!res.ok) throw new Error('Failed to add consultation');
-  return res.json();
-};
-
