@@ -13,6 +13,15 @@ import {
 } from '../utils';
 
 const DAYS_AHEAD = 7;
+const SORT_KEY = 'nutrifes_orden_pacientes';
+
+const readSort = () => {
+  try {
+    return localStorage.getItem(SORT_KEY) === 'az' ? 'az' : 'recent';
+  } catch {
+    return 'recent';
+  }
+};
 
 // Turnos desde hoy (todo el día) hasta dentro de 7 días, agrupados por día.
 function buildWeekAgenda(patients) {
@@ -50,6 +59,16 @@ function buildWeekAgenda(patients) {
 export default function PatientList() {
   const [patients, setPatients] = useState([]);
   const [searchTerm, setSearchTerm] = useState('');
+  const [sortBy, setSortBy] = useState(readSort);
+
+  const changeSort = (value) => {
+    setSortBy(value);
+    try {
+      localStorage.setItem(SORT_KEY, value);
+    } catch {
+      /* sin almacenamiento: el orden vuelve a "Recientes" al recargar */
+    }
+  };
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
@@ -61,9 +80,15 @@ export default function PatientList() {
   }, []);
 
   const normalize = (s) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
-  const filteredPatients = patients
-    .filter((p) => normalize(`${p.first_name} ${p.last_name}`).includes(normalize(searchTerm.trim())))
-    .sort((a, b) => `${a.last_name} ${a.first_name}`.localeCompare(`${b.last_name} ${b.first_name}`, 'es'));
+  // "Recientes" respeta el orden del servidor: primero los creados o modificados últimamente.
+  const filteredPatients = patients.filter((p) =>
+    normalize(`${p.first_name} ${p.last_name}`).includes(normalize(searchTerm.trim()))
+  );
+  if (sortBy === 'az') {
+    filteredPatients.sort((a, b) =>
+      `${a.last_name} ${a.first_name}`.localeCompare(`${b.last_name} ${b.first_name}`, 'es', { sensitivity: 'base' })
+    );
+  }
 
   const agenda = buildWeekAgenda(patients);
 
@@ -109,6 +134,17 @@ export default function PatientList() {
       <section className="section">
         <div className="page-head">
           <h2>Pacientes ({patients.length})</h2>
+          <div className="sort-control">
+            <span id="orden-label" className="muted">Ordenar:</span>
+            <div className="segmented" role="group" aria-labelledby="orden-label">
+              <button type="button" aria-pressed={sortBy === 'recent'} onClick={() => changeSort('recent')}>
+                Recientes primero
+              </button>
+              <button type="button" aria-pressed={sortBy === 'az'} onClick={() => changeSort('az')}>
+                Por apellido
+              </button>
+            </div>
+          </div>
         </div>
 
         <div className="search-box">
