@@ -266,7 +266,7 @@ function DeletePatientSection({ patientId, patientName, onDeleted }) {
         Usalo solo si el paciente se cargó por error. Va a dejar de aparecer en el listado y en los próximos turnos.
       </p>
       <p style={{ marginBottom: '1rem', color: 'var(--text-muted)' }}>
-        Sus datos y consultas no se borran: quedan en <strong>Pacientes eliminados</strong> (al pie del listado) y se pueden restaurar.
+        Sus datos y consultas no se borran: quedan guardados y el administrador del sistema puede restaurarlos si hace falta.
       </p>
       {error && <div className="alert-error" role="alert">{error}</div>}
       <div className="flex-row" style={{ gap: '1rem', justifyContent: 'flex-end' }}>

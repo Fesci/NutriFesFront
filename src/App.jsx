@@ -8,7 +8,7 @@ import NewConsultation from './pages/NewConsultation';
 import Login from './pages/Login';
 import EditConsultation from './pages/EditConsultation';
 import DeletedPatients from './pages/DeletedPatients';
-import { getToken, logout, LOGOUT_EVENT } from './auth';
+import { getToken, logout, isSuperAdmin, LOGOUT_EVENT } from './auth';
 
 function Layout({ children }) {
   const handleLogout = () => {
@@ -20,7 +20,7 @@ function Layout({ children }) {
       <header className="app-bar">
         <div className="app-bar-inner">
           <Link to="/" className="app-brand">
-            <img src="/IMG_2665.PNG" alt="" />
+            <img src="/logo.png" alt="" />
             <span>Sistema de Nutrición</span>
           </Link>
           <nav className="header-actions">
@@ -61,7 +61,7 @@ function App() {
           <Route path="/patients/:id/edit" element={<EditPatient />} />
           <Route path="/patients/:id/consultations/new" element={<NewConsultation />} />
           <Route path="/patients/:id/consultations/:consultationId/edit" element={<EditConsultation />} />
-          <Route path="/papelera" element={<DeletedPatients />} />
+          {isSuperAdmin() && <Route path="/papelera" element={<DeletedPatients />} />}
         </Routes>
       </Layout>
     </Router>
