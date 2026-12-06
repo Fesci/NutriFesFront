@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { login } from '../api';
+import { useEffect, useState } from 'react';
+import { login, wakeUpServer } from '../api';
 
 export default function Login({ onLogin }) {
   const [username, setUsername] = useState('');
@@ -7,6 +7,10 @@ export default function Login({ onLogin }) {
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    wakeUpServer();
+  }, []);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
