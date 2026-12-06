@@ -4,6 +4,12 @@ const API_URL =
   import.meta.env.VITE_API_URL ||
   (import.meta.env.DEV ? 'http://localhost:3001/api' : 'https://nutrifesbackend.onrender.com/api');
 
+// Despierta al backend (Render lo apaga tras 15 min sin uso) sin esperar la respuesta.
+// Se llama al abrir el login, así arranca mientras la licenciada escribe la contraseña.
+export const wakeUpServer = () => {
+  fetch(`${API_URL}/health`, { cache: 'no-store' }).catch(() => {});
+};
+
 // Hace el pedido con el token de sesión y devuelve el mensaje de error real del backend si falla.
 const request = async (path, { method = 'GET', body, fallbackError } = {}) => {
   const headers = {};
