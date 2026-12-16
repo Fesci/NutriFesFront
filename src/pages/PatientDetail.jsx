@@ -19,6 +19,8 @@ import {
   parseTags,
 } from '../utils';
 
+const DAY_MS = 24 * 60 * 60 * 1000;
+
 export default function PatientDetail() {
   const { id } = useParams();
   const navigate = useNavigate();
@@ -90,11 +92,15 @@ export default function PatientDetail() {
   const change = latest && first && latest !== first ? parseFloat(latest.weight) - parseFloat(first.weight) : null;
   const category = latest ? bmiCategory(latest.bmi) : null;
 
+  // El eje horizontal usa la fecha real (no el número de consulta), para que la distancia
+  // entre puntos refleje el tiempo que pasó entre una visita y la siguiente.
   const chartData = [...consultations].reverse().map((c) => ({
-    name: formatConsultationDate(c.date),
+    time: new Date(c.date).getTime(),
     imc: parseFloat(c.bmi),
     weight: parseFloat(c.weight),
   }));
+
+  const chartTicks = [...new Set(chartData.map((d) => d.time))];
 
   return (
     <div>
@@ -229,7 +235,19 @@ export default function PatientDetail() {
               <ResponsiveContainer width="100%" height="100%">
                 <LineChart data={chartData} margin={{ top: 10, right: 24, bottom: 5, left: 0 }}>
                   <CartesianGrid stroke="#d6e0d9" strokeDasharray="4 4" vertical={false} />
-                  <XAxis dataKey="name" tick={{ fontSize: 14, fill: '#55655c' }} tickMargin={10} />
+                  <XAxis
+                    dataKey="time"
+                    type="number"
+                    scale="time"
+                    domain={chartTicks.length > 1 ? ['dataMin', 'dataMax'] : [chartTicks[0] - DAY_MS, chartTicks[0] + DAY_MS]}
+                    ticks={chartTicks}
+                    interval="preserveStartEnd"
+                    minTickGap={12}
+                    padding={{ left: 24, right: 24 }}
+                    tickFormatter={formatConsultationDate}
+                    tick={{ fontSize: 14, fill: '#55655c' }}
+                    tickMargin={10}
+                  />
                   <YAxis
                     domain={['dataMin - 1', 'dataMax + 1']}
                     tick={{ fontSize: 14, fill: '#55655c' }}
@@ -237,6 +255,7 @@ export default function PatientDetail() {
                     width={48}
                   />
                   <Tooltip
+                    labelFormatter={formatConsultationDate}
                     formatter={(value) => [
                       `${formatNumber(value)}${graphMetric === 'weight' ? ' kg' : ''}`,
                       graphMetric === 'weight' ? 'Peso' : 'IMC',
